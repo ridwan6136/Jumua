@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Jumu’a Finder Nigeria</title>
+<meta name="theme-color" content="#0f5c4d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f7f5;--surface:#fff;--ink:#12251f;--muted:#5b6f67;--line:#d5e0db;--brand:#0f5c4d;--on:#fff;--gold:#b7791f;--tag:#e3efe9}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1815;--surface:#16231f;--ink:#e6f0ec;--muted:#93a8a0;--line:#2a3c36;--brand:#3fb596;--on:#08201a;--gold:#e0a84a;--tag:#1f322c}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Segoe UI",Roboto,Arial,sans-serif}
+.wrap{max-width:680px;margin:0 auto;padding:0 16px 48px}
+header{padding:22px 0 14px;display:flex;justify-content:space-between;gap:12px}
+h1{font:700 1.7rem/1.15 Georgia,serif;margin:0}
+.sub{color:var(--muted);margin:4px 0 0;font-size:.95rem}
+.lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;align-self:flex-start}
+.lang button{border:0;background:none;color:var(--ink);padding:6px 10px;font:inherit;font-size:.85rem;cursor:pointer}
+.lang button[aria-pressed=true]{background:var(--brand);color:var(--on)}
+.tabs{display:flex;gap:6px;margin:6px 0 14px}
+.tabs button{flex:1;padding:10px;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--brand);color:var(--on);border-color:var(--brand)}
+input,select{width:100%;padding:11px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:8px 0 10px}.f input{grid-column:1/-1}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:6px 0 12px;color:var(--muted);font-size:.9rem}
+.btn{border:0;background:var(--brand);color:var(--on);padding:10px 14px;border-radius:10px;font:inherit;font-weight:600;cursor:pointer}
+.btn.alt{background:var(--tag);color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.card h3{margin:0 0 2px;font-size:1.05rem}
+.loc{color:var(--muted);font-size:.9rem;margin:0 0 6px}
+.time{font-weight:700;color:var(--brand)}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.tag{background:var(--tag);padding:2px 9px;border-radius:99px;font-size:.8rem}
+.tag.ver{background:var(--brand);color:var(--on)}
+.links{display:flex;gap:10px;margin-top:8px;flex-wrap:wrap}.links a{color:var(--brand);font-weight:600;font-size:.9rem}
+label{display:block;font-weight:600;margin:12px 0 4px;font-size:.92rem}
+.empty{text-align:center;color:var(--muted);padding:28px 8px}
+.msg{background:var(--tag);border-radius:10px;padding:12px;margin-top:12px}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div><h1 id="t-title"></h1><p class="sub" id="t-sub"></p></div>
+  <div class="lang"><button id="en" aria-pressed="true">EN</button><button id="ha" aria-pressed="false">HA</button></div>
+</header>
+<div class="tabs" role="tablist">
+  <button role="tab" id="tab-find" aria-selected="true"></button>
+  <button role="tab" id="tab-add" aria-selected="false"></button>
+  <button role="tab" id="tab-staff" aria-selected="false"></button>
+</div>
+
+<section id="find">
+  <div class="f"><input id="q" type="search" autocomplete="off"><select id="fs"></select><select id="fl"></select></div>
+  <div class="row"><span id="count"></span><button class="btn alt" id="near"></button></div>
+  <div id="list"></div>
+</section>
+
+<section id="add" hidden>
+  <label for="a-name" id="l-name"></label><input id="a-name" maxlength="80">
+  <label for="a-area" id="l-area"></label><input id="a-area" maxlength="120">
+  <label for="a-state" id="l-state"></label><select id="a-state"></select>
+  <label for="a-time" id="l-time"></label><input id="a-time" type="time" value="13:30">
+  <label for="a-lang" id="l-lang"></label><select id="a-lang"></select>
+  <label for="a-imam" id="l-imam"></label><input id="a-imam" maxlength="80">
+  <label for="a-phone" id="l-phone"></label><input id="a-phone" type="tel" inputmode="tel" maxlength="20">
+  <p><button class="btn alt" id="a-here"></button></p>
+  <p><button class="btn" id="a-send"></button></p>
+  <div class="msg" id="a-msg" hidden></div>
+</section>
+
+<section id="staff" hidden>
+  <div id="login">
+    <label for="s-email" id="l-email"></label><input id="s-email" type="email" autocomplete="username">
+    <label for="s-pass" id="l-pass"></label><input id="s-pass" type="password" autocomplete="current-password">
+    <p><button class="btn" id="s-in"></button></p>
+  </div>
+  <div id="panel" hidden>
+    <div class="row"><span id="who"></span><button class="btn alt" id="s-out"></button></div>
+    <div id="queue"></div>
+  </div>
+  <div class="msg" id="s-msg" hidden></div>
+</section>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.49.4/dist/umd/supabase.min.js"></script>
+<script>
+const SUPABASE_URL="https://dhywjcudbrhtnddseylw.supabase.co", SUPABASE_KEY="sb_publishable_Qft2-lQGNXl3e2R6XWZsbA_-iYa7YDj";
+const SB=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+const $=id=>document.getElementById(id);
+const STATES=["Abia","Adamawa","Akwa Ibom","Anambra","Bauchi","Bayelsa","Benue","Borno","Cross River","Delta","Ebonyi","Edo","Ekiti","Enugu","FCT Abuja","Gombe","Imo","Jigawa","Kaduna","Kano","Katsina","Kebbi","Kogi","Kwara","Lagos","Nasarawa","Niger","Ogun","Ondo","Osun","Oyo","Plateau","Rivers","Sokoto","Taraba","Yobe","Zamfara"];
+const LANGS=["Hausa","English","Arabic","Yoruba"];
+const T={
+en:{title:"Jumu’a Finder",sub:"Find a Friday prayer near you across Nigeria",find:"Find",add:"Add",staff:"Staff",q:"Search name or area",allS:"All states",allL:"All languages",near:"Near me",count:n=>n+" mosque"+(n==1?"":"s"),none:"No verified mosque found. You can add it.",name:"Mosque name",area:"Area or street",state:"State",time:"Khutbah time",lang:"Khutbah language",imam:"Imam name (optional)",phone:"Contact phone (optional)",here:"I’m at the mosque: use my location",herex:"Location saved.",send:"Submit for review",sent:"Sent. A verifier will check it before it goes public.",need:"Enter the mosque name and choose a state.",ver:"Verified",dir:"Directions",call:"Call",away:"km away",locfail:"Could not get your location.",email:"Email",pass:"Password",signin:"Sign in",signout:"Sign out",bad:"Sign-in failed. Check your email and password.",noacc:"This account is not set up as a verifier yet. Ask the admin.",queue:n=>n+" waiting for review",noq:"Nothing waiting.",approve:"Approve",reject:"Reject",reason:"Reason (optional)",err:"Something went wrong. Try again.",admin:"Admin",verifier:"Verifier"},
+ha:{title:"Mai Neman Jumu’a",sub:"Nemo sallar Juma’a kusa da kai a Najeriya",find:"Nemo",add:"Ƙara",staff:"Ma’aikata",q:"Bincika suna ko unguwa",allS:"Dukkan jihohi",allL:"Dukkan harsuna",near:"Kusa da ni",count:n=>"Masallatai "+n,none:"Babu masallacin da aka tabbatar. Za ka iya ƙara shi.",name:"Sunan masallaci",area:"Unguwa ko titi",state:"Jiha",time:"Lokacin huɗuba",lang:"Harshen huɗuba",imam:"Sunan liman (zaɓi)",phone:"Lambar waya (zaɓi)",here:"Ina masallacin: yi amfani da wurina",herex:"An ajiye wuri.",send:"Aika don tantancewa",sent:"An aika. Mai tantancewa zai duba kafin ya bayyana.",need:"Shigar da sunan masallaci kuma zaɓi jiha.",ver:"An tabbatar",dir:"Hanya",call:"Kira",away:"km daga nan",locfail:"Ba a samu wurinka ba.",email:"Imel",pass:"Kalmar sirri",signin:"Shiga",signout:"Fita",bad:"Shiga ya gaza. Duba imel da kalmar sirri.",noacc:"Ba a saita wannan asusun a matsayin mai tantancewa ba. Tuntuɓi admin.",queue:n=>n+" suna jira",noq:"Babu abin da ke jira.",approve:"Amince",reject:"Ƙi",reason:"Dalili (zaɓi)",err:"Wani abu ya faru. Sake gwadawa.",admin:"Admin",verifier:"Mai tantancewa"}};
+let L="en",rows=[],pos=null,here=null,user=null,prof=null,pend=[];
+try{L=localStorage.getItem("jf_lang")==="ha"?"ha":"en"}catch(e){}
+const t=k=>T[L][k];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const km=(a,b,c,d)=>{const r=Math.PI/180,x=Math.sin((c-a)*r/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin((d-b)*r/2)**2;return 12742*Math.asin(Math.sqrt(x))};
+const opts=(el,first,v)=>el.innerHTML=(first?`<option value="">${first}</option>`:"")+v.map(x=>`<option>${x}</option>`).join("");
+const show=(id,txt)=>{const e=$(id);e.hidden=!txt;e.textContent=txt||""};
+
+function labels(){
+  document.documentElement.lang=L;
+  const map={"t-title":"title","t-sub":"sub","tab-find":"find","tab-add":"add","tab-staff":"staff","near":"near","l-name":"name","l-area":"area","l-state":"state","l-time":"time","l-lang":"lang","l-imam":"imam","l-phone":"phone","a-here":"here","a-send":"send","l-email":"email","l-pass":"pass","s-in":"signin","s-out":"signout"};
+  for(const k in map)$(k).textContent=t(map[k]);
+  $("q").placeholder=t("q");
+  const s=$("fs").value,l=$("fl").value;
+  opts($("fs"),t("allS"),STATES);opts($("fl"),t("allL"),LANGS);$("fs").value=s;$("fl").value=l;
+  opts($("a-state"),"—",STATES);opts($("a-lang"),null,LANGS);
+  $("en").setAttribute("aria-pressed",L==="en");$("ha").setAttribute("aria-pressed",L==="ha");
+  render();drawStaff();
+}
+function render(){
+  const q=$("q").value.trim().toLowerCase(),st=$("fs").value,lg=$("fl").value;
+  const a=rows.filter(m=>(!st||m.state===st)&&(!lg||(m.langs||[]).includes(lg))&&(!q||(m.name+" "+(m.area||"")+" "+m.state).toLowerCase().includes(q)));
+  if(pos){a.forEach(m=>m.d=m.lat!=null?km(pos.lat,pos.lng,m.lat,m.lng):1e9);a.sort((x,y)=>x.d-y.d)}
+  $("count").textContent=t("count")(a.length);
+  $("list").innerHTML=a.length?a.map(m=>`<article class="card"><h3>${esc(m.name)}</h3>
+  <p class="loc">${esc(m.area||"")}${m.area?", ":""}${esc(m.state)}${pos&&m.d<1e9?" · "+Math.round(m.d)+" "+t("away"):""}</p>
+  <span class="time">${esc(m.time)}</span>
+  <div class="tags"><span class="tag ver">✓ ${t("ver")}</span>${(m.langs||[]).map(x=>`<span class="tag">${esc(x)}</span>`).join("")}</div>
+  ${m.imam?`<p class="loc">${esc(m.imam)}</p>`:""}
+  <div class="links"><a target="_blank" rel="noopener" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(m.lat!=null?m.lat+","+m.lng:m.name+" "+(m.area||"")+" "+m.state+" Nigeria")}">${t("dir")}</a>${m.phone?`<a href="tel:${esc(m.phone)}">${t("call")}</a>`:""}</div></article>`).join(""):`<p class="empty">${t("none")}</p>`;
+}
+async function load(){
+  const{data,error}=await SB.from("mosques").select("*").eq("status","verified").order("state").order("name");
+  if(!error){rows=data||[];try{localStorage.setItem("jf_rows",JSON.stringify(rows))}catch(e){}render()}
+  else{try{rows=JSON.parse(localStorage.getItem("jf_rows")||"[]")}catch(e){rows=[]}if(rows.length)render();else $("list").innerHTML=`<p class="empty">${t("err")}</p>`}
+}
+function tab(w){["find","add","staff"].forEach(k=>{$(k).hidden=k!==w;$("tab-"+k).setAttribute("aria-selected",k===w)})}
+["find","add","staff"].forEach(k=>$("tab-"+k).onclick=()=>tab(k));
+["q","fs","fl"].forEach(i=>$(i).addEventListener("input",render));
+$("en").onclick=()=>{L="en";try{localStorage.setItem("jf_lang","en")}catch(e){}labels()};
+$("ha").onclick=()=>{L="ha";try{localStorage.setItem("jf_lang","ha")}catch(e){}labels()};
+const geo=ok=>navigator.geolocation?navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),()=>show("count",t("locfail")),{timeout:8000}):show("count",t("locfail"));
+$("near").onclick=()=>geo(p=>{pos=p;render()});
+$("a-here").onclick=()=>geo(p=>{here=p;show("a-msg",t("herex"))});
+
+$("a-send").onclick=async()=>{
+  const name=$("a-name").value.trim(),state=$("a-state").value;
+  if(!name||!state){show("a-msg",t("need"));return}
+  const{error}=await SB.from("mosques").insert({name,area:$("a-area").value.trim()||null,state,time:$("a-time").value||"13:30",langs:[$("a-lang").value],imam:$("a-imam").value.trim()||null,phone:$("a-phone").value.trim()||null,lat:here?here.lat:null,lng:here?here.lng:null});
+  if(error){show("a-msg",t("err"));return}
+  ["a-name","a-area","a-imam","a-phone"].forEach(i=>$(i).value="");here=null;show("a-msg",t("sent"));
+};
+
+async function session(){
+  const{data}=await SB.auth.getSession();user=data.session?data.session.user:null;prof=null;
+  if(user){const r=await SB.from("profiles").select("role,state").eq("user_id",user.id).maybeSingle();prof=r.data}
+  if(prof)await loadQueue();
+  drawStaff();
+}
+async function loadQueue(){
+  const{data}=await SB.from("mosques").select("*").eq("status","pending").order("created_at");
+  pend=data||[];
+}
+function drawStaff(){
+  $("login").hidden=!!user;$("panel").hidden=!user;
+  if(!user){show("s-msg","");return}
+  if(!prof){$("panel").hidden=true;$("login").hidden=true;show("s-msg",t("noacc"));$("s-out").parentElement.hidden=false;return}
+  $("who").textContent=(prof.role==="admin"?t("admin"):t("verifier")+" · "+prof.state);
+  if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest("#queue"))return;
+  $("queue").innerHTML=`<div class="row"><span>${t("queue")(pend.length)}</span></div>`+(pend.length?pend.map(m=>`<article class="card" data-id="${esc(m.id)}">
+  <label>${t("name")}<input class="e-name" maxlength="80" value="${esc(m.name)}"></label>
+  <label>${t("area")}<input class="e-area" maxlength="120" value="${esc(m.area)}"></label>
+  <p class="loc">${esc(m.state)} · ${(m.langs||[]).map(esc).join(", ")}${m.lat!=null?" · GPS ✓":""}</p>
+  <label>${t("time")}<input class="e-time" type="time" value="${esc(m.time)}"></label>
+  <label>${t("imam")}<input class="e-imam" maxlength="80" value="${esc(m.imam)}"></label>
+  <label>${t("phone")}<input class="e-phone" type="tel" maxlength="20" value="${esc(m.phone)}"></label>
+  <label>${t("reason")}<input class="e-why" maxlength="120"></label>
+  <div class="links"><button class="btn" data-a="ok">${t("approve")}</button><button class="btn alt" data-a="no">${t("reject")}</button></div></article>`).join(""):`<p class="empty">${t("noq")}</p>`);
+}
+$("queue").addEventListener("click",async e=>{
+  const b=e.target.closest("button[data-a]");if(!b)return;
+  const c=b.closest("[data-id]"),g=s=>c.querySelector(s).value.trim()||null;
+  b.disabled=true;
+  const patch=b.dataset.a==="ok"?{name:g(".e-name"),area:g(".e-area"),time:g(".e-time")||"13:30",imam:g(".e-imam"),phone:g(".e-phone"),status:"verified"}:{status:"rejected",reject_reason:g(".e-why")};
+  const{error}=await SB.from("mosques").update(patch).eq("id",c.dataset.id);
+  if(error){b.disabled=false;show("s-msg",t("err"));return}
+  show("s-msg","");await loadQueue();drawStaff();if(patch.status==="verified")load();
+});
+$("s-in").onclick=async()=>{
+  const{error}=await SB.auth.signInWithPassword({email:$("s-email").value.trim(),password:$("s-pass").value});
+  if(error){show("s-msg",t("bad"));return}
+  $("s-pass").value="";show("s-msg","");await session();
+};
+$("s-out").onclick=async()=>{await SB.auth.signOut();user=prof=null;pend=[];drawStaff()};
+
+labels();load();session();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>

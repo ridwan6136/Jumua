@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Jumu’a Finder Nigeria</title>
+<meta name="theme-color" content="#0f5c4d">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
 <style>
 :root{--bg:#f3f7f5;--surface:#fff;--ink:#12251f;--muted:#5b6f67;--line:#d5e0db;--brand:#0f5c4d;--on:#fff;--gold:#b7791f;--tag:#e3efe9}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1815;--surface:#16231f;--ink:#e6f0ec;--muted:#93a8a0;--line:#2a3c36;--brand:#3fb596;--on:#08201a;--gold:#e0a84a;--tag:#1f322c}}
@@ -127,7 +131,8 @@ function render(){
 }
 async function load(){
   const{data,error}=await SB.from("mosques").select("*").eq("status","verified").order("state").order("name");
-  if(!error){rows=data||[];render()}else $("list").innerHTML=`<p class="empty">${t("err")}</p>`;
+  if(!error){rows=data||[];try{localStorage.setItem("jf_rows",JSON.stringify(rows))}catch(e){}render()}
+  else{try{rows=JSON.parse(localStorage.getItem("jf_rows")||"[]")}catch(e){rows=[]}if(rows.length)render();else $("list").innerHTML=`<p class="empty">${t("err")}</p>`}
 }
 function tab(w){["find","add","staff"].forEach(k=>{$(k).hidden=k!==w;$("tab-"+k).setAttribute("aria-selected",k===w)})}
 ["find","add","staff"].forEach(k=>$("tab-"+k).onclick=()=>tab(k));
@@ -189,6 +194,7 @@ $("s-in").onclick=async()=>{
 $("s-out").onclick=async()=>{await SB.auth.signOut();user=prof=null;pend=[];drawStaff()};
 
 labels();load();session();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
